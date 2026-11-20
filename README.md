@@ -28,7 +28,7 @@ It was written to replace the exact vector scan in a personal RAG system, and th
 
 |              |                                                                   |
 | ------------ | ----------------------------------------------------------------- |
-| build        | 119.5 s (8,366 vectors/sec, 16 threads)                           |
+| build        | 74.7 s (13,396 vectors/sec, 16 threads); 119.5 s before the distance counter was made per-thread |
 | memory       | 1.6 GB — 1,691 bytes/vector, of which 1,536 are the vector itself |
 | graph levels | 5                                                                 |
 
@@ -163,6 +163,10 @@ The first speedup measured was a disappointing 1.42×. The reason was in the com
 | hand-written AVX2 + FMA             | 6.7 M             |
 
 Worth knowing before claiming a speedup against a baseline you did not inspect.
+
+### A shared counter slowed the parallel build by 38%
+
+Every distance computation used to increment the index's statistics counter, an atomic shared by all threads. During a 16-thread build that is one locked add per distance, with every core fighting over the same cache line. Counting into a thread-local and adding each operation's total once, when it returns, keeps the statistics exact (the same distance counts per query) and cut the one-million-vector build from 119.5 s to 74.7 s. Single-threaded search is unchanged.
 
 ### ThreadSanitizer found real data races
 

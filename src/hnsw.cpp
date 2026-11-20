@@ -16,6 +16,22 @@ namespace vecsearch {
 
 namespace {
 
+/// Distance computations of the operation running on this thread. Counting
+/// into the index's shared atomic on every call cost a locked add per
+/// distance and, during a parallel build, made all threads fight over one
+/// cache line; instead each public operation adds its total once, on exit.
+thread_local std::uint64_t t_distance_calls = 0;
+
+struct DistanceCountFlush {
+    std::atomic<std::uint64_t>& total;
+    ~DistanceCountFlush() {
+        if (t_distance_calls != 0) {
+            total.fetch_add(t_distance_calls, std::memory_order_relaxed);
+            t_distance_calls = 0;
+        }
+    }
+};
+
 /// Candidate queues. `Nearest` puts the smallest distance on top (the next
 /// node to explore); `Furthest` puts the largest on top (the first to evict).
 using Candidate = std::pair<dist_t, id_t>;
@@ -255,7 +271,7 @@ int HnswIndex::randomLevel() {
 }
 
 dist_t HnswIndex::distance(const float* a, const float* b) const {
-    distance_calls_.fetch_add(1, std::memory_order_relaxed);
+    ++t_distance_calls;
     return distance_fn_(a, b, padded_dim_);
 }
 
@@ -352,6 +368,7 @@ void HnswIndex::searchLayer(const float* query, id_t entry, std::size_t ef, int 
 }
 
 std::vector<SearchResult> HnswIndex::search(const float* query, std::size_t k, std::size_t ef) const {
+    DistanceCountFlush countFlush{distance_calls_};
     if (count_ == 0 || entry_point_ == kInvalidId) return {};
     ef = std::max({ef, k, static_cast<std::size_t>(1)});
 
@@ -452,6 +469,7 @@ void HnswIndex::connect(id_t node, int level, const std::vector<id_t>& neighbour
 }
 
 id_t HnswIndex::add(const float* vector, label_t label) {
+    DistanceCountFlush countFlush{distance_calls_};
     if (read_only_) throw std::runtime_error("This index is memory-mapped and cannot be modified.");
 
     id_t id;
