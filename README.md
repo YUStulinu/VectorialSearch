@@ -425,3 +425,7 @@ npm install                         # Node addon
 cmake -B cmake-build                # C++ tests and benchmark
 cmake --build cmake-build --config Release
 ```
+
+---
+
+[Commit history](https://github.com/YUStulinu/VectorialSearch/commits/main/) · [Contributors](https://github.com/YUStulinu/VectorialSearch/graphs/contributors)
