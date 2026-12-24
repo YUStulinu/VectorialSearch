@@ -397,7 +397,7 @@ git add .
 git status                 # check: no build/, cmake-build/ or node_modules/ in the list
 git commit -m "VectorialSearch: HNSW vector index in C++ with AVX2, mmap storage and a Node binding"
 git branch -M main
-git remote add origin https://github.com/<your-username>/VectorialSearch.git
+git remote add origin https://github.com/YUStulinu/VectorialSearch.git
 git push -u origin main
 ```
 
@@ -419,7 +419,7 @@ git push -u origin main
 Anyone cloning the repository rebuilds everything from source:
 
 ```bash
-git clone https://github.com/<your-username>/VectorialSearch.git
+git clone https://github.com/YUStulinu/VectorialSearch.git
 cd VectorialSearch
 npm install                         # Node addon
 cmake -B cmake-build                # C++ tests and benchmark
