@@ -429,3 +429,7 @@ cmake --build cmake-build --config Release
 ---
 
 [Commit history](https://github.com/YUStulinu/VectorialSearch/commits/main/) · [Contributors](https://github.com/YUStulinu/VectorialSearch/graphs/contributors)
+
+## License
+
+MIT ([LICENSE](LICENSE)).
